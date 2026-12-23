@@ -173,7 +173,7 @@ export class GLBPhysics extends PhysicsBase {
         steps.push({
             title: 'Langkah 1: Identifikasi yang Diketahui',
             content: `
-                <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <ul>
                     ${knownItems.join('\n')}
                 </ul>
             `,
@@ -185,15 +185,15 @@ export class GLBPhysics extends PhysicsBase {
             // Mencari kecepatan
             steps.push({
                 title: 'Langkah 2: Rumus GLB',
-                content: `<p class="text-slate-300 mb-2">Untuk mencari kecepatan, gunakan rumus:</p>`,
+                content: `<p>Untuk mencari kecepatan, gunakan rumus:</p>`,
                 formula: 'v = s / t'
             });
 
             steps.push({
                 title: 'Langkah 3: Substitusi Nilai',
                 content: `
-                    <div class="bg-slate-800/50 p-3 rounded-lg">
-                        <p class="text-slate-300">v = ${givenDistance} m / ${givenTime} s</p>
+                    <div class="step-box">
+                        <p>v = ${givenDistance} m / ${givenTime} s</p>
                     </div>
                 `,
                 formula: `v = ${givenDistance} / ${givenTime}`
@@ -202,8 +202,8 @@ export class GLBPhysics extends PhysicsBase {
             steps.push({
                 title: 'Langkah 4: Hasil',
                 content: `
-                    <div class="bg-cyan-900/30 p-3 rounded-lg border border-cyan-500/30">
-                        <p class="text-cyan-300 font-bold">v = ${expectedVelocity} m/s</p>
+                    <div class="step-box">
+                        <p class="strong">v = ${expectedVelocity} m/s</p>
                     </div>
                 `,
                 formula: null
@@ -215,12 +215,12 @@ export class GLBPhysics extends PhysicsBase {
             steps.push({
                 title: 'Langkah 5: Evaluasi Jawaban',
                 content: `
-                    <div class="${isCorrect ? 'bg-yellow-900/30 border-yellow-500/30' : 'bg-red-900/30 border-red-500/30'} p-3 rounded-lg border">
-                        <p class="${isCorrect ? 'text-yellow-300' : 'text-red-300'}">
+                    <div class="step-box ${isCorrect ? 'step-ok' : 'step-bad'}">
+                        <p>
                             Jawaban kamu: ${userVelocity} m/s
                         </p>
-                        <p class="${isCorrect ? 'text-yellow-300' : 'text-red-300'}">
-                            ${isCorrect ? '✅ Benar!' : `❌ Selisih ${Helpers.roundTo(error * 100, 1)}% dari jawaban yang benar`}
+                        <p>
+                            ${isCorrect ? 'Benar!' : `Selisih ${Helpers.roundTo(error * 100, 1)}% dari jawaban yang benar`}
                         </p>
                     </div>
                 `,
@@ -231,15 +231,15 @@ export class GLBPhysics extends PhysicsBase {
             // Mencari jarak
             steps.push({
                 title: 'Langkah 2: Rumus GLB',
-                content: `<p class="text-slate-300 mb-2">Untuk mencari jarak, gunakan rumus:</p>`,
+                content: `<p>Untuk mencari jarak, gunakan rumus:</p>`,
                 formula: 's = v × t'
             });
 
             steps.push({
                 title: 'Langkah 3: Substitusi Nilai',
                 content: `
-                    <div class="bg-slate-800/50 p-3 rounded-lg">
-                        <p class="text-slate-300">s = ${givenVelocity} m/s × ${givenTime} s</p>
+                    <div class="step-box">
+                        <p>s = ${givenVelocity} m/s × ${givenTime} s</p>
                     </div>
                 `,
                 formula: `s = ${givenVelocity} × ${givenTime}`
@@ -248,8 +248,8 @@ export class GLBPhysics extends PhysicsBase {
             steps.push({
                 title: 'Langkah 4: Hasil',
                 content: `
-                    <div class="bg-cyan-900/30 p-3 rounded-lg border border-cyan-500/30">
-                        <p class="text-cyan-300 font-bold">s = ${expectedDistance} m</p>
+                    <div class="step-box">
+                        <p class="strong">s = ${expectedDistance} m</p>
                     </div>
                 `,
                 formula: null
@@ -261,12 +261,12 @@ export class GLBPhysics extends PhysicsBase {
             steps.push({
                 title: 'Langkah 5: Evaluasi Jawaban',
                 content: `
-                    <div class="${isCorrect ? 'bg-yellow-900/30 border-yellow-500/30' : 'bg-red-900/30 border-red-500/30'} p-3 rounded-lg border">
-                        <p class="${isCorrect ? 'text-yellow-300' : 'text-red-300'}">
+                    <div class="step-box ${isCorrect ? 'step-ok' : 'step-bad'}">
+                        <p>
                             Jawaban kamu: ${userDistance} m
                         </p>
-                        <p class="${isCorrect ? 'text-yellow-300' : 'text-red-300'}">
-                            ${isCorrect ? '✅ Benar!' : `❌ Selisih ${Helpers.roundTo(error * 100, 1)}% dari jawaban yang benar`}
+                        <p>
+                            ${isCorrect ? 'Benar!' : `Selisih ${Helpers.roundTo(error * 100, 1)}% dari jawaban yang benar`}
                         </p>
                     </div>
                 `,
@@ -277,15 +277,15 @@ export class GLBPhysics extends PhysicsBase {
             // Mencari waktu
             steps.push({
                 title: 'Langkah 2: Rumus GLB',
-                content: `<p class="text-slate-300 mb-2">Untuk mencari waktu, gunakan rumus:</p>`,
+                content: `<p>Untuk mencari waktu, gunakan rumus:</p>`,
                 formula: 't = s / v'
             });
 
             steps.push({
                 title: 'Langkah 3: Substitusi Nilai',
                 content: `
-                    <div class="bg-slate-800/50 p-3 rounded-lg">
-                        <p class="text-slate-300">t = ${givenDistance} m / ${givenVelocity} m/s</p>
+                    <div class="step-box">
+                        <p>t = ${givenDistance} m / ${givenVelocity} m/s</p>
                     </div>
                 `,
                 formula: `t = ${givenDistance} / ${givenVelocity}`
@@ -294,8 +294,8 @@ export class GLBPhysics extends PhysicsBase {
             steps.push({
                 title: 'Langkah 4: Hasil',
                 content: `
-                    <div class="bg-cyan-900/30 p-3 rounded-lg border border-cyan-500/30">
-                        <p class="text-cyan-300 font-bold">t = ${expectedTime} s</p>
+                    <div class="step-box">
+                        <p class="strong">t = ${expectedTime} s</p>
                     </div>
                 `,
                 formula: null
@@ -307,12 +307,12 @@ export class GLBPhysics extends PhysicsBase {
             steps.push({
                 title: 'Langkah 5: Evaluasi Jawaban',
                 content: `
-                    <div class="${isCorrect ? 'bg-yellow-900/30 border-yellow-500/30' : 'bg-red-900/30 border-red-500/30'} p-3 rounded-lg border">
-                        <p class="${isCorrect ? 'text-yellow-300' : 'text-red-300'}">
+                    <div class="step-box ${isCorrect ? 'step-ok' : 'step-bad'}">
+                        <p>
                             Jawaban kamu: ${userTime} s
                         </p>
-                        <p class="${isCorrect ? 'text-yellow-300' : 'text-red-300'}">
-                            ${isCorrect ? '✅ Benar!' : `❌ Selisih ${Helpers.roundTo(error * 100, 1)}% dari jawaban yang benar`}
+                        <p>
+                            ${isCorrect ? 'Benar!' : `Selisih ${Helpers.roundTo(error * 100, 1)}% dari jawaban yang benar`}
                         </p>
                     </div>
                 `,

@@ -19,7 +19,7 @@ export const InputPanel = {
 
         let html = '';
 
-        inputs.forEach((input, index) => {
+        inputs.forEach((input) => {
             // Set default value
             let defaultValue = '';
             if (input.defaultValue !== undefined) {
@@ -34,29 +34,29 @@ export const InputPanel = {
                 this.currentInputs[input.id] = givenValue;
             }
 
+            // Simbol diambil dari label, misalnya "Kecepatan (v)"
+            const symbol = input.label.match(/\(([^)]+)\)/)?.[1] || input.label;
+
             html += `
-                <div class="mb-4 animate-slide-up" style="animation-delay: ${index * 0.1}s">
-                    <label for="input-${input.id}" class="block text-sm font-medium text-slate-400 mb-2">
-                        ${input.label}
-                    </label>
-                    <div class="relative">
+                <div class="field">
+                    <div class="input-box${input.disabled ? ' is-fixed' : ''}">
+                        <label for="input-${input.id}"><span class="sr-only">${input.label}</span><span aria-hidden="true">${symbol} =</span></label>
                         <input 
                             type="number"
                             id="input-${input.id}"
                             name="${input.id}"
-                            class="input-field pr-16"
-                            placeholder="${input.placeholder || ''}"
+                            class="input-field"
+                            ${input.min >= 0 ? 'inputmode="decimal"' : ''}
+                            aria-describedby="error-${input.id}"
                             ${input.min !== undefined ? `min="${input.min}"` : ''}
                             ${input.max !== undefined ? `max="${input.max}"` : ''}
                             ${input.disabled ? 'disabled' : ''}
                             ${defaultValue !== '' ? `value="${defaultValue}"` : ''}
                             step="any"
                         >
-                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">
-                            ${input.unit}
-                        </span>
+                        <span class="unit">${input.unit}</span>
                     </div>
-                    <div id="error-${input.id}" class="text-red-400 text-sm mt-1 hidden"></div>
+                    <div id="error-${input.id}" class="field-error hidden" role="alert"></div>
                 </div>
             `;
         });
@@ -180,11 +180,6 @@ export const InputPanel = {
         const submitBtn = document.getElementById('submitBtn');
         if (submitBtn) {
             submitBtn.disabled = disabled;
-            if (disabled) {
-                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            } else {
-                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-            }
         }
     },
 
@@ -196,21 +191,7 @@ export const InputPanel = {
         const submitBtn = document.getElementById('submitBtn');
         if (!submitBtn) return;
 
-        if (loading) {
-            submitBtn.innerHTML = `
-                <svg class="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                <span>Menjalankan Simulasi...</span>
-            `;
-            submitBtn.disabled = true;
-        } else {
-            submitBtn.innerHTML = `
-                <span>🚀</span>
-                <span>Jalankan Simulasi</span>
-            `;
-            submitBtn.disabled = false;
-        }
+        submitBtn.textContent = loading ? 'Berjalan...' : 'Jalankan';
+        submitBtn.disabled = loading;
     }
 };

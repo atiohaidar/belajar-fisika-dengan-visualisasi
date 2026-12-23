@@ -88,6 +88,14 @@ export class Renderer {
     }
 
     /**
+     * Ukuran gambar (mobil, bendera, tulisan) mengikuti lebar canvas
+     * @returns {number} Faktor skala
+     */
+    get spriteScale() {
+        return Math.min(1.8, Math.max(1.2, 0.86 + this.width * 0.0014));
+    }
+
+    /**
      * Convert world coordinates to pixel
      * @param {number} x - X coordinate in meters
      * @param {number} y - Y coordinate in meters
@@ -126,11 +134,11 @@ export class Renderer {
         Environment.drawGround(this, worldWidth);
     }
 
-    drawTarget(x, width = 1, height = 0) {
-        Environment.drawTarget(this, x, width, height);
+    drawTarget(x, width = 1, height = 0, unit = 'm') {
+        Environment.drawTarget(this, x, width, height, unit);
     }
 
-    drawUserAnswerMarker(x, label = 'Jawaban Kamu') {
+    drawUserAnswerMarker(x, label = 'Jawabanmu') {
         Environment.drawUserAnswerMarker(this, x, label);
     }
 
@@ -170,8 +178,8 @@ export class Renderer {
      * @param {string} align - Text alignment
      */
     drawText(text, x, y, align = 'left') {
-        this.ctx.fillStyle = '#fff';
-        this.ctx.font = '14px system-ui, sans-serif';
+        this.ctx.fillStyle = CONSTANTS.CANVAS.TEXT_COLOR;
+        this.ctx.font = `14px ${CONSTANTS.CANVAS.FONT_TEXT}`;
         this.ctx.textAlign = align;
         this.ctx.fillText(text, x, y);
     }

@@ -144,7 +144,7 @@ export class GLBBPhysics extends PhysicsBase {
         steps.push({
             title: 'Langkah 1: Identifikasi yang Diketahui',
             content: `
-                <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <ul>
                     ${targetDistance ? `<li>Jarak target (s) = ${targetDistance} m</li>` : ''}
                     ${targetTime ? `<li>Waktu (t) = ${targetTime} s</li>` : ''}
                     ${this.given.initialVelocity ? `<li>Kecepatan awal (v₀) = ${this.given.initialVelocity.value} m/s</li>` : ''}
@@ -158,8 +158,8 @@ export class GLBBPhysics extends PhysicsBase {
         steps.push({
             title: 'Langkah 2: Rumus GLBB',
             content: `
-                <p class="text-slate-300 mb-2">Pada Gerak Lurus Berubah Beraturan, kecepatan berubah secara konstan karena ada percepatan.</p>
-                <div class="space-y-2">
+                <p>Pada Gerak Lurus Berubah Beraturan, kecepatan berubah secara konstan karena ada percepatan.</p>
+                <div>
                     <div class="formula">s = v₀t + ½at²</div>
                     <div class="formula">v = v₀ + at</div>
                 </div>
@@ -173,10 +173,10 @@ export class GLBBPhysics extends PhysicsBase {
         steps.push({
             title: 'Langkah 3: Hasil Perhitungan',
             content: `
-                <div class="bg-slate-800/50 p-3 rounded-lg space-y-2">
-                    <p class="text-slate-300">Dengan v₀ = ${v0} m/s dan a = ${a} m/s²:</p>
-                    <p class="text-cyan-300">s = (${v0} × ${targetTime || result.finalTime}) + ½ × ${a} × ${targetTime || result.finalTime}²</p>
-                    <p class="text-cyan-300 font-bold">s = ${Helpers.roundTo(result.finalPosition, 2)} m</p>
+                <div class="step-box">
+                    <p>Dengan v₀ = ${v0} m/s dan a = ${a} m/s²:</p>
+                    <p>s = (${v0} × ${targetTime || result.finalTime}) + ½ × ${a} × ${targetTime || result.finalTime}²</p>
+                    <p class="strong">s = ${Helpers.roundTo(result.finalPosition, 2)} m</p>
                 </div>
             `,
             formula: null
@@ -188,17 +188,17 @@ export class GLBBPhysics extends PhysicsBase {
         steps.push({
             title: 'Langkah 4: Evaluasi',
             content: `
-                <div class="${reachedTarget ? 'bg-yellow-900/30 border-yellow-500/30' : 'bg-red-900/30 border-red-500/30'} p-3 rounded-lg border">
-                    <p class="${reachedTarget ? 'text-yellow-300' : 'text-red-300'}">
+                <div class="step-box ${reachedTarget ? 'step-ok' : 'step-bad'}">
+                    <p>
                         Posisi akhir: ${Helpers.roundTo(result.finalPosition, 2)} m
                     </p>
-                    <p class="${reachedTarget ? 'text-yellow-300' : 'text-red-300'}">
+                    <p>
                         Target: ${targetDistance} m
                     </p>
-                    <p class="${reachedTarget ? 'text-yellow-300' : 'text-red-300'} font-bold mt-2">
+                    <p class="strong">
                         ${reachedTarget
-                    ? '✅ Tepat sasaran!'
-                    : `❌ Selisih ${Helpers.roundTo(Math.abs(result.finalPosition - targetDistance), 2)} m dari target`
+                    ? 'Tepat sasaran!'
+                    : `Selisih ${Helpers.roundTo(Math.abs(result.finalPosition - targetDistance), 2)} m dari target`
                 }
                     </p>
                 </div>

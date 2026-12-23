@@ -51,6 +51,9 @@ export class App {
             document.getElementById('continueBtn').classList.remove('hidden');
         }
 
+        // Canvas tidak menunggu font, jadi gambar ulang setelah font siap
+        document.fonts?.load('500 30px "IBM Plex Mono"').then(() => this.engine.draw());
+
         console.log('🎮 Fisika Game initialized!');
     }
 
@@ -98,16 +101,10 @@ export class App {
         // Play/Pause animation button
         document.getElementById('playPauseBtn')?.addEventListener('click', () => {
             const isPaused = this.engine.togglePauseAnimation();
-            const btn = document.getElementById('playPauseBtn');
-            const icon = document.getElementById('playPauseIcon');
-            const text = document.getElementById('playPauseText');
-            if (isPaused) {
-                icon.textContent = '▶️';
-                text.textContent = 'Play';
-            } else {
-                icon.textContent = '⏸️';
-                text.textContent = 'Pause';
-            }
+            document.getElementById('playPauseIcon').innerHTML = isPaused
+                ? '<path d="m5 3.5 7 4.5-7 4.5z"/>'
+                : '<path d="M5.5 3.5v9M10.5 3.5v9"/>';
+            document.getElementById('playPauseText').textContent = isPaused ? 'Play' : 'Pause';
         });
 
         // Close modals
@@ -180,7 +177,7 @@ export class App {
             });
         });
 
-        modal.classList.remove('hidden');
+        modal.showModal();
     }
 
     /**
@@ -193,27 +190,16 @@ export class App {
         const stars = level.stars || 0;
 
         return `
-            <div class="level-card ${stateClass}" data-level-id="${level.id}">
-                <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${level.isUnlocked ? 'from-blue-500 to-blue-600' : 'from-slate-600 to-slate-700'} flex items-center justify-center text-xl font-bold">
-                    ${level.isUnlocked ? level.id : '🔒'}
-                </div>
-                <div class="flex-1">
-                    <h4 class="font-semibold text-white">${level.title}</h4>
-                    <p class="text-sm text-slate-400 line-clamp-1">${level.description}</p>
-                </div>
-                <div class="text-right">
-                    <div class="flex gap-0.5 mb-1 justify-end">
-                        ${[1, 2, 3].map(i => `
-                            <span class="text-sm ${i <= stars ? 'text-yellow-400' : 'text-slate-600'}">
-                                ${i <= stars ? '⭐' : '☆'}
-                            </span>
-                        `).join('')}
-                    </div>
-                    ${level.isCompleted ? `
-                        <span class="text-xs text-green-400">${level.score} poin</span>
-                    ` : ''}
-                </div>
-            </div>
+            <button type="button" class="level-card ${stateClass}" data-level-id="${level.id}"${level.isUnlocked ? '' : ' disabled'}>
+                <span class="level-num">${level.id}</span>
+                <span class="level-name">
+                    <b>${level.title}</b>
+                    ${level.isCompleted ? `<span>${level.score} poin</span>` : ''}
+                </span>
+                ${level.isUnlocked
+                ? FeedbackPanel.renderStars(stars)
+                : `<svg class="ico" viewBox="0 0 16 16" role="img" aria-label="Terkunci"><rect x="3" y="7" width="10" height="6.5" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>`}
+            </button>
         `;
     }
 
@@ -221,7 +207,7 @@ export class App {
      * Hide level selection modal
      */
     hideLevelSelect() {
-        document.getElementById('levelModal')?.classList.add('hidden');
+        document.getElementById('levelModal')?.close();
     }
 
     /**
@@ -245,11 +231,12 @@ export class App {
         // Update UI
         document.getElementById('menuScreen').classList.add('hidden');
         document.getElementById('gameScreen').classList.remove('hidden');
-        document.getElementById('levelIndicator').classList.remove('hidden');
+        this.toggleGameHeader(true);
 
         // Update header
         document.getElementById('currentLevel').textContent = level.id;
         document.getElementById('totalLevels').textContent = LevelManager.getTotalLevels();
+        document.getElementById('levelBar').style.width = `${level.id / LevelManager.getTotalLevels() * 100}%`;
 
         // Render panels
         QuestionPanel.render(level);
@@ -265,6 +252,16 @@ export class App {
 
         // Set initial inputs
         this.engine.setUserInputs(InputPanel.getInputs());
+    }
+
+    /**
+     * Show or hide the header parts that only matter inside a level
+     * @param {boolean} show - Whether a level is open
+     */
+    toggleGameHeader(show) {
+        ['menuBtn', 'levelIndicator', 'hintBtn'].forEach(id => {
+            document.getElementById(id)?.classList.toggle('hidden', !show);
+        });
     }
 
     /**
@@ -335,9 +332,9 @@ export class App {
      * @param {Object} data - Time, position, velocity data
      */
     updateSimulationInfo(data) {
-        document.getElementById('simTime').innerHTML = `${data.time} <span class="text-sm">s</span>`;
-        document.getElementById('simPosition').innerHTML = `${data.position} <span class="text-sm">m</span>`;
-        document.getElementById('simVelocity').innerHTML = `${data.velocity} <span class="text-sm">m/s</span>`;
+        document.getElementById('simTime').innerHTML = `${data.time} <small>s</small>`;
+        document.getElementById('simPosition').innerHTML = `${data.position} <small>m</small>`;
+        document.getElementById('simVelocity').innerHTML = `${data.velocity} <small>m/s</small>`;
     }
 
     /**
@@ -352,7 +349,7 @@ export class App {
             this.startLevel(nextLevel.id);
         } else {
             // All levels completed!
-            alert('🎉 Selamat! Kamu telah menyelesaikan semua level!');
+            alert('Selamat! Semua level selesai.');
             this.showMenu();
         }
     }
@@ -377,7 +374,7 @@ export class App {
 
         document.getElementById('gameScreen').classList.add('hidden');
         document.getElementById('menuScreen').classList.remove('hidden');
-        document.getElementById('levelIndicator').classList.add('hidden');
+        this.toggleGameHeader(false);
 
         this.updateProgressUI();
     }
@@ -389,9 +386,9 @@ export class App {
         const progress = Storage.getProgress();
 
         // Update topic progress
-        document.getElementById('glbProgress').textContent = `${progress.glbCompleted}/3 ⭐`;
-        document.getElementById('glbbProgress').textContent = `${progress.glbbCompleted}/3 ⭐`;
-        document.getElementById('parabolaProgress').textContent = `${progress.parabolaCompleted}/4 ⭐`;
+        document.getElementById('glbProgress').textContent = `${progress.glbCompleted}/3`;
+        document.getElementById('glbbProgress').textContent = `${progress.glbbCompleted}/3`;
+        document.getElementById('parabolaProgress').textContent = `${progress.parabolaCompleted}/4`;
 
         // Update total score
         document.getElementById('totalScore').textContent = progress.totalScore;
@@ -400,12 +397,12 @@ export class App {
         const continueBtn = document.getElementById('continueBtn');
         if (progress.currentLevel > 1 && progress.currentLevel <= LevelManager.getTotalLevels()) {
             continueBtn?.classList.remove('hidden');
+            if (continueBtn) continueBtn.textContent = 'Lanjutkan';
         } else if (progress.currentLevel > LevelManager.getTotalLevels()) {
             // All completed
             if (continueBtn) {
-                continueBtn.textContent = '🏆 Semua Level Selesai!';
+                continueBtn.textContent = 'Semua level selesai';
                 continueBtn.disabled = true;
-                continueBtn.classList.add('opacity-50');
             }
         }
     }
@@ -424,24 +421,20 @@ export class App {
         const hints = this.currentLevel.hints || [];
 
         content.innerHTML = `
-            <div class="space-y-3">
-                ${hints.map((hint, i) => `
-                    <div class="hint-item animate-slide-up" style="animation-delay: ${i * 0.1}s">
-                        <span class="text-blue-400 font-medium">Petunjuk ${i + 1}:</span>
-                        <p class="text-slate-300 mt-1">${hint}</p>
-                    </div>
-                `).join('')}
-            </div>
+            ${QuestionPanel.renderStory(this.currentLevel)}
+            <ol class="hints">
+                ${hints.map(hint => `<li>${hint}</li>`).join('')}
+            </ol>
         `;
 
-        modal.classList.remove('hidden');
+        modal.showModal();
     }
 
     /**
      * Hide hints modal
      */
     hideHints() {
-        document.getElementById('hintModal')?.classList.add('hidden');
+        document.getElementById('hintModal')?.close();
     }
 }
 

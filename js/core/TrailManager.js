@@ -36,7 +36,6 @@ export const TrailManager = {
         if (renderer.trail.length < 2) return;
 
         const ctx = renderer.ctx;
-        ctx.strokeStyle = CONSTANTS.COLORS.TRAJECTORY;
         ctx.lineWidth = 3;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -49,7 +48,7 @@ export const TrailManager = {
 
             // Fade effect
             const alpha = (i / renderer.trail.length) * 0.8;
-            ctx.strokeStyle = `rgba(96, 165, 250, ${alpha})`;
+            ctx.strokeStyle = `rgba(${CONSTANTS.COLORS.TRAJECTORY}, ${alpha})`;
 
             if (i === 0) {
                 ctx.moveTo(px, py);
@@ -66,7 +65,7 @@ export const TrailManager = {
             const { px, py } = renderer.worldToPixel(point.x, point.y);
             const alpha = (i / renderer.trail.length) * 0.5;
 
-            ctx.fillStyle = `rgba(96, 165, 250, ${alpha})`;
+            ctx.fillStyle = `rgba(${CONSTANTS.COLORS.TRAJECTORY}, ${alpha})`;
             ctx.beginPath();
             ctx.arc(px, py, 3, 0, Math.PI * 2);
             ctx.fill();

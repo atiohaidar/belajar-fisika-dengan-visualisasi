@@ -301,7 +301,7 @@ export class ParabolaPhysics extends PhysicsBase {
         steps.push({
             title: 'Langkah 1: Identifikasi yang Diketahui',
             content: `
-                <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <ul>
                     <li>Jarak target (x) = ${targetX} m</li>
                     <li>Gravitasi (g) = ${g} m/s²</li>
                     <li>Kecepatan awal yang kamu input (v₀) = ${v0} m/s</li>
@@ -315,10 +315,10 @@ export class ParabolaPhysics extends PhysicsBase {
         steps.push({
             title: 'Langkah 2: Uraikan Kecepatan',
             content: `
-                <p class="text-slate-300 mb-2">Kecepatan awal diuraikan menjadi komponen horizontal dan vertikal:</p>
-                <div class="bg-slate-800/50 p-3 rounded-lg space-y-2">
-                    <p class="text-pink-300">vₓ = v₀ × cos(${angleDeg}°) = ${Helpers.roundTo(result.vx, 2)} m/s</p>
-                    <p class="text-pink-300">vᵧ = v₀ × sin(${angleDeg}°) = ${Helpers.roundTo(result.vy, 2)} m/s</p>
+                <p>Kecepatan awal diuraikan menjadi komponen horizontal dan vertikal:</p>
+                <div class="step-box">
+                    <p>vₓ = v₀ × cos(${angleDeg}°) = ${Helpers.roundTo(result.vx, 2)} m/s</p>
+                    <p>vᵧ = v₀ × sin(${angleDeg}°) = ${Helpers.roundTo(result.vy, 2)} m/s</p>
                 </div>
             `,
             formula: null
@@ -328,11 +328,11 @@ export class ParabolaPhysics extends PhysicsBase {
         steps.push({
             title: 'Langkah 3: Rumus Gerak Parabola',
             content: `
-                <div class="space-y-2">
+                <div>
                     <div class="formula">x = v₀ × cos(θ) × t</div>
                     <div class="formula">y = v₀ × sin(θ) × t - ½gt²</div>
                 </div>
-                <p class="text-slate-400 mt-2 text-sm">
+                <p>
                     Komponen horizontal (x) bergerak dengan kecepatan konstan.<br>
                     Komponen vertikal (y) dipengaruhi gravitasi.
                 </p>
@@ -344,10 +344,10 @@ export class ParabolaPhysics extends PhysicsBase {
         steps.push({
             title: 'Langkah 4: Hasil Perhitungan',
             content: `
-                <div class="bg-slate-800/50 p-3 rounded-lg space-y-2">
-                    <p class="text-slate-300">Waktu di udara: <span class="text-pink-300 font-bold">${result.timeOfFlight} s</span></p>
-                    <p class="text-slate-300">Jangkauan: <span class="text-yellow-300 font-bold">${result.range} m</span></p>
-                    <p class="text-slate-300">Tinggi maksimum: <span class="text-purple-300 font-bold">${result.maxHeight} m</span></p>
+                <div class="step-box">
+                    <p>Waktu di udara: <span class="strong">${result.timeOfFlight} s</span></p>
+                    <p>Jangkauan: <span class="strong">${result.range} m</span></p>
+                    <p>Tinggi maksimum: <span class="strong">${result.maxHeight} m</span></p>
                 </div>
             `,
             formula: null
@@ -357,17 +357,17 @@ export class ParabolaPhysics extends PhysicsBase {
         steps.push({
             title: 'Langkah 5: Evaluasi',
             content: `
-                <div class="${result.reachedTarget ? 'bg-yellow-900/30 border-yellow-500/30' : 'bg-red-900/30 border-red-500/30'} p-3 rounded-lg border">
-                    <p class="${result.reachedTarget ? 'text-yellow-300' : 'text-red-300'}">
+                <div class="step-box ${result.reachedTarget ? 'step-ok' : 'step-bad'}">
+                    <p>
                         Posisi jatuh: ${result.hitX} m
                     </p>
-                    <p class="${result.reachedTarget ? 'text-yellow-300' : 'text-red-300'}">
+                    <p>
                         Target: ${targetX} m
                     </p>
-                    <p class="${result.reachedTarget ? 'text-yellow-300' : 'text-red-300'} font-bold mt-2">
+                    <p class="strong">
                         ${result.reachedTarget
-                    ? '✅ Tepat sasaran!'
-                    : `❌ ${result.hitX < targetX ? 'Terlalu pendek' : 'Terlalu jauh'} ${result.distanceToTarget} m`
+                    ? 'Tepat sasaran!'
+                    : `${result.hitX < targetX ? 'Terlalu pendek' : 'Terlalu jauh'} ${result.distanceToTarget} m`
                 }
                     </p>
                 </div>

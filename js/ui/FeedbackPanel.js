@@ -18,64 +18,38 @@ export const FeedbackPanel = {
         if (!panel || !content) return;
 
         // Determine feedback type
-        let feedbackClass, icon, title, message;
+        let status, title;
 
         if (result.allCorrect || result.rating === 'perfect') {
-            feedbackClass = 'feedback-success';
-            icon = '🎉';
+            status = 'ok';
             title = 'Sempurna!';
-            message = 'Jawabanmu tepat sekali! Kamu benar-benar memahami konsep ini.';
         } else if (result.rating === 'close') {
-            feedbackClass = 'feedback-success';
-            icon = '👍';
-            title = 'Hampir Tepat!';
-            message = 'Jawabanmu sudah sangat dekat dengan yang benar!';
+            status = 'ok';
+            title = 'Hampir tepat';
         } else if (result.rating === 'partial') {
-            feedbackClass = 'feedback-partial';
-            icon = '💪';
-            title = 'Cukup Baik!';
-            message = 'Masih ada sedikit selisih, tapi kamu di jalur yang benar!';
+            status = 'hedge';
+            title = 'Cukup baik';
         } else {
-            feedbackClass = 'feedback-error';
-            icon = '🤔';
-            title = 'Coba Lagi!';
-            message = 'Jangan menyerah! Cek kembali perhitunganmu.';
+            status = 'bad';
+            title = 'Belum tepat';
         }
 
         content.innerHTML = `
-            <div class="${feedbackClass} rounded-xl p-6 animate-slide-up">
-                <div class="flex items-start gap-4">
-                    <span class="text-4xl">${icon}</span>
-                    <div class="flex-1">
-                        <h3 class="text-xl font-bold mb-2">${title}</h3>
-                        <p class="text-slate-300 mb-4">${message}</p>
-                        
-                        <!-- Score -->
-                        <div class="flex items-center gap-4 mb-4">
-                            <div class="flex gap-1">
-                                ${this.renderStars(result.stars)}
-                            </div>
-                            <span class="text-2xl font-bold text-yellow-400">+${result.score} poin</span>
-                        </div>
-                        
-                        <!-- Result Details -->
-                        ${this.renderResultDetails(result, level)}
-                        
-                        <!-- Action Buttons -->
-                        <div class="flex flex-wrap gap-3 mt-6">
-                            <button id="retryBtn" class="px-6 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg font-medium transition-colors flex items-center gap-2">
-                                <span>🔄</span> Coba Lagi
-                            </button>
-                            <button id="showExplanationBtn" class="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg font-medium transition-colors flex items-center gap-2">
-                                <span>📖</span> Lihat Penjelasan
-                            </button>
-                            ${result.allCorrect || result.stars >= 1 ? `
-                                <button id="nextLevelBtn" class="px-6 py-2 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 rounded-lg font-medium transition-colors flex items-center gap-2">
-                                    <span>➡️</span> Level Berikutnya
-                                </button>
-                            ` : ''}
-                        </div>
-                    </div>
+            <div class="result">
+                <div class="result-head">
+                    <h2 class="status status-${status}">${title}</h2>
+                    ${this.renderStars(result.stars)}
+                    <span class="points">+${result.score} poin</span>
+                </div>
+
+                ${this.renderResultDetails(result, level)}
+
+                <div class="result-actions">
+                    ${result.allCorrect || result.stars >= 1 ? `
+                        <button id="nextLevelBtn" class="btn btn-main" type="button">Lanjut</button>
+                    ` : ''}
+                    <button id="retryBtn" class="btn" type="button">Coba Lagi</button>
+                    <button id="showExplanationBtn" class="btn" type="button">Penjelasan</button>
                 </div>
             </div>
         `;
@@ -92,15 +66,8 @@ export const FeedbackPanel = {
      * @returns {string} HTML string
      */
     renderStars(stars) {
-        let html = '';
-        for (let i = 0; i < 3; i++) {
-            if (i < stars) {
-                html += '<span class="text-2xl text-yellow-400">⭐</span>';
-            } else {
-                html += '<span class="text-2xl text-slate-600">☆</span>';
-            }
-        }
-        return html;
+        return `<span class="stars" role="img" aria-label="${stars} dari 3 bintang">${[1, 2, 3]
+            .map(i => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('')}</span>`;
     },
 
     /**
@@ -110,65 +77,42 @@ export const FeedbackPanel = {
      * @returns {string} HTML string
      */
     renderResultDetails(result, level) {
-        let html = '<div class="bg-slate-800/50 rounded-lg p-4 space-y-2">';
+        const row = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+        let html = '';
 
         // Show per-input results if available
         if (result.results) {
+            html += '<dl class="data">';
             for (const [key, data] of Object.entries(result.results)) {
                 const input = level.inputs?.find(i => i.id === key);
                 const label = input?.label || key;
                 const unit = input?.unit || '';
 
-                html += `
-                    <div class="flex items-center justify-between">
-                        <span class="text-slate-400">${label}:</span>
-                        <div class="flex items-center gap-2">
-                            <span class="${data.isCorrect ? 'text-yellow-400' : 'text-red-400'} font-medium">
-                                ${Helpers.roundTo(data.userValue, 2)} ${unit}
-                            </span>
-                            ${!data.isCorrect ? `
-                                <span class="text-slate-500">→</span>
-                                <span class="text-pink-400">${Helpers.roundTo(data.expectedValue, 2)} ${unit}</span>
-                            ` : ''}
-                            <span>${data.isCorrect ? '✅' : '❌'}</span>
-                        </div>
-                    </div>
-                `;
+                html += row(label, `
+                    ${Helpers.roundTo(data.userValue, 2)} ${unit}
+                    ${data.isCorrect
+                        ? '<span class="tag tag-ok">Benar</span>'
+                        : `<span class="tag tag-bad">Salah</span> → ${Helpers.roundTo(data.expectedValue, 2)} ${unit}`}
+                `);
             }
+            html += '</dl>';
         }
 
         // Show simulation results
+        let details = '';
         if (level.type === CONSTANTS.LEVEL_TYPES.GLB || level.type === CONSTANTS.LEVEL_TYPES.GLBB) {
-            html += `
-                <hr class="border-slate-700 my-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-400">Posisi Akhir:</span>
-                    <span class="text-white font-medium">${Helpers.roundTo(result.finalPosition, 2)} m</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-400">Target:</span>
-                    <span class="text-white font-medium">${result.targetDistance} m</span>
-                </div>
-            `;
+            details = row('Posisi Akhir', `${Helpers.roundTo(result.finalPosition, 2)} m`) +
+                row('Target', `${result.targetDistance} m`);
         } else if (level.type === CONSTANTS.LEVEL_TYPES.PARABOLA) {
-            html += `
-                <hr class="border-slate-700 my-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-400">Jangkauan:</span>
-                    <span class="text-white font-medium">${result.range} m</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-400">Tinggi Maksimum:</span>
-                    <span class="text-white font-medium">${result.maxHeight} m</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-400">Waktu di Udara:</span>
-                    <span class="text-white font-medium">${result.timeOfFlight} s</span>
-                </div>
-            `;
+            details = row('Jangkauan', `${result.range} m`) +
+                row('Tinggi Maksimum', `${result.maxHeight} m`) +
+                row('Waktu di Udara', `${result.timeOfFlight} s`);
         }
 
-        html += '</div>';
+        if (details) {
+            html += `<details class="more"><summary>Rincian</summary><dl class="data">${details}</dl></details>`;
+        }
+
         return html;
     },
 
@@ -215,30 +159,17 @@ export const FeedbackPanel = {
 
         if (!panel || !content) return;
 
-        let html = '';
-
-        steps.forEach((step, index) => {
-            html += `
-                <div class="explanation-step animate-slide-up" style="animation-delay: ${index * 0.1}s">
-                    <h4 class="font-semibold text-white mb-2">
-                        <span class="explanation-step-number">${index + 1}</span>
-                        ${step.title}
-                    </h4>
-                    <div class="text-slate-300">
-                        ${step.content}
-                    </div>
-                    ${step.formula ? `
-                        <div class="formula mt-3">${step.formula}</div>
-                    ` : ''}
-                </div>
-            `;
-        });
-
-        content.innerHTML = html;
+        content.innerHTML = steps.map(step => `
+            <div class="step">
+                <h3>${step.title}</h3>
+                ${step.content}
+                ${step.formula ? `<div class="formula">${step.formula}</div>` : ''}
+            </div>
+        `).join('');
         panel.classList.remove('hidden');
 
         // Scroll to explanation
-        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        panel.scrollIntoView({ block: 'start' });
     },
 
     /**

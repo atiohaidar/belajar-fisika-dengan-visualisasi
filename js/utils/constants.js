@@ -14,21 +14,29 @@ export const CONSTANTS = {
     // Pengaturan Canvas
     CANVAS: {
         PADDING: 60,           // Padding dalam pixel
-        GRID_COLOR: 'rgba(56, 189, 248, 0.2)', // Cyan grid (Modern)
-        AXIS_COLOR: 'rgba(148, 163, 184, 0.5)', // Slate axis
-        TEXT_COLOR: '#f1f5f9', // Slate 100 for better contrast
-        GROUND_COLOR: '#020617', // Slate 950 (Deep dark ground)
-        SKY_GRADIENT: ['#0f172a', '#1e1b4b'], // Slate 900 to Indigo 950 (Deep Space)
+        GRID_COLOR: '#DBDAD3', // Grid halus
+        AXIS_COLOR: '#8C8C84', // Garis skala
+        TEXT_COLOR: '#292925',
+        GROUND_COLOR: '#292925', // Garis tanah
+        BACKGROUND: '#ECEBE6',
+        FONT_TEXT: 'Nunito, system-ui, sans-serif',
+        FONT_NUMBER: '"IBM Plex Mono", ui-monospace, monospace',
     },
 
     // Warna Entitas
     COLORS: {
-        CAR: '#ec4899',        // Pink 500 (Neon Pink) - Lebih menonjol dari biru standar
-        BALL: '#22d3ee',       // Cyan 400 (Electric Blue) - Kontras tinggi dengan background gelap
-        TARGET: '#facc15',     // Yellow 400 (Gold/Warning) - Lebih jelas sebagai target
-        TARGET_ZONE: 'rgba(250, 204, 21, 0.2)', // Matching Yellow glow
-        TRAJECTORY: '#a78bfa', // Violet 400 (Soft Purple) - Elegan untuk lintasan
-        TRAJECTORY_PREDICT: 'rgba(167, 139, 250, 0.3)',
+        CAR: '#5E8C7C',
+        CAR_ROOF: '#8FB0A4',
+        WHEEL: '#1C1D1B',
+        RIM: '#E9E9E4',
+        BALL: '#5E8C7C',
+        CANNON: '#555650',
+        CANNON_DARK: '#1C1D1B',
+        TARGET: '#B58938',
+        TARGET_ZONE: '#F3E9CF',
+        MEASURE: '#555650',    // Garis ukur jarak
+        TRAJECTORY: '46, 90, 76', // RGB, transparansinya diatur per titik
+        TRAJECTORY_PREDICT: 'rgba(46, 90, 76, 0.45)',
     },
 
     // Pengaturan Animasi

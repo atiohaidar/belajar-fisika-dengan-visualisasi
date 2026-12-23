@@ -17,38 +17,36 @@ export const Sprites = {
         const { px, py } = renderer.worldToPixel(x, y);
         const ctx = renderer.ctx;
 
-        const carWidth = 40;
-        const carHeight = 20;
+        const k = renderer.spriteScale;
+
+        // Digambar di kotak 40 x 40.5, titik (20, 40.5) menyentuh tanah
+        ctx.save();
+        ctx.translate(px - 20 * k, py - 40.5 * k);
+        ctx.scale(k, k);
+
+        // Roof
+        ctx.fillStyle = CONSTANTS.COLORS.CAR_ROOF;
+        ctx.beginPath();
+        ctx.roundRect(5, 0, 25, 14, [5, 5, 0, 0]);
+        ctx.fill();
 
         // Body
         ctx.fillStyle = CONSTANTS.COLORS.CAR;
         ctx.beginPath();
-        ctx.roundRect(px - carWidth / 2, py - carHeight - 10, carWidth, carHeight, 5);
+        ctx.roundRect(0, 10, 40, 20, 5);
         ctx.fill();
 
-        // Roof
-        ctx.fillStyle = '#2563eb';
-        ctx.beginPath();
-        ctx.roundRect(px - 15, py - carHeight - 20, 25, 12, [5, 5, 0, 0]);
-        ctx.fill();
+        // Wheels and rims
+        for (const [radius, color] of [[8.5, CONSTANTS.COLORS.WHEEL], [3.5, CONSTANTS.COLORS.RIM]]) {
+            ctx.fillStyle = color;
+            for (const cx of [8, 32]) {
+                ctx.beginPath();
+                ctx.arc(cx, 32, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
 
-        // Wheels
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.arc(px - 12, py - 8, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(px + 12, py - 8, 8, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Rims
-        ctx.fillStyle = '#64748b';
-        ctx.beginPath();
-        ctx.arc(px - 12, py - 8, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(px + 12, py - 8, 4, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.restore();
     },
 
     /**
@@ -61,27 +59,9 @@ export const Sprites = {
         const { px, py } = renderer.worldToPixel(x, y);
         const ctx = renderer.ctx;
 
-        // Glow effect
-        const gradient = ctx.createRadialGradient(px, py, 0, px, py, 20);
-        gradient.addColorStop(0, 'rgba(245, 158, 11, 0.8)');
-        gradient.addColorStop(0.5, 'rgba(245, 158, 11, 0.3)');
-        gradient.addColorStop(1, 'rgba(245, 158, 11, 0)');
-
-        ctx.fillStyle = gradient;
-        ctx.beginPath();
-        ctx.arc(px, py, 20, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Ball
         ctx.fillStyle = CONSTANTS.COLORS.BALL;
         ctx.beginPath();
         ctx.arc(px, py, 10, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Highlight
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-        ctx.beginPath();
-        ctx.arc(px - 3, py - 3, 4, 0, Math.PI * 2);
         ctx.fill();
     },
 
@@ -102,25 +82,25 @@ export const Sprites = {
         ctx.rotate(-angleRad);  // Negative because canvas Y is inverted
 
         // Barrel
-        ctx.fillStyle = '#475569';
+        ctx.fillStyle = CONSTANTS.COLORS.CANNON;
         ctx.fillRect(0, -8, 50, 16);
 
         // Barrel tip
-        ctx.fillStyle = '#64748b';
+        ctx.fillStyle = CONSTANTS.COLORS.CANNON_DARK;
         ctx.fillRect(45, -10, 10, 20);
 
         ctx.restore();
 
         // Base
-        ctx.fillStyle = '#334155';
+        ctx.fillStyle = CONSTANTS.COLORS.CANNON_DARK;
         ctx.beginPath();
         ctx.arc(px, py, 20, 0, Math.PI * 2);
         ctx.fill();
 
         // Angle indicator
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '12px system-ui, sans-serif';
+        ctx.fillStyle = CONSTANTS.CANVAS.TEXT_COLOR;
+        ctx.font = `500 14px ${CONSTANTS.CANVAS.FONT_NUMBER}`;
         ctx.textAlign = 'center';
-        ctx.fillText(`${angle}°`, px, py + 40);
+        ctx.fillText(`${angle}°`, px, py + 37);
     }
 };

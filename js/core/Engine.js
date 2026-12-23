@@ -1,6 +1,7 @@
 import { GLBPhysics } from '../physics/GLBPhysics.js';
 import { GLBBPhysics } from '../physics/GLBBPhysics.js';
 import { ParabolaPhysics } from '../physics/ParabolaPhysics.js';
+import { Environment } from './Environment.js';
 import { CONSTANTS } from '../utils/constants.js';
 import { Helpers } from '../utils/helpers.js';
 import { Storage } from '../utils/storage.js';
@@ -348,16 +349,10 @@ export class Engine {
         this.renderer.clear();
         this.renderer.drawBackground();
 
-        // Draw grid
-        if (level.visualization?.showGrid !== false) {
-            this.renderer.drawGrid(this.worldWidth, this.worldHeight);
+        // Draw grid (tinggi lintasan parabola dibaca dari sini)
+        if (level.visualization?.showGrid !== false && this.worldHeight > 0) {
+            this.renderer.drawGrid(this.worldWidth, this.worldHeight, Environment.calculateAxisStep(this.worldWidth));
         }
-
-        // Draw axes
-        this.renderer.drawAxes(this.worldWidth, this.worldHeight);
-
-        // Draw ground
-        this.renderer.drawGround(this.worldWidth);
 
         // Draw target - determine target position based on level type
         let targetX = 0;
@@ -380,8 +375,15 @@ export class Engine {
 
         if (targetX > 0) {
             const targetY = given.targetY?.value || 0;
-            this.renderer.drawTarget(targetX, 1, targetY);
+            const unit = given.distance?.unit || given.targetX?.unit || 'm';
+            this.renderer.drawTarget(targetX, 1, targetY, unit);
+        } else {
+            // Jarak belum diketahui: tampilkan skala
+            this.renderer.drawAxes(this.worldWidth, this.worldHeight);
         }
+
+        // Draw ground
+        this.renderer.drawGround(this.worldWidth);
 
         // Draw based on level type
         if (level.type === CONSTANTS.LEVEL_TYPES.PARABOLA) {

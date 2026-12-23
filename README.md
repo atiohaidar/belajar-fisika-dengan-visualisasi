@@ -91,7 +91,7 @@ Game Fisika/
 
 ### 3. Update total level di menu (jika perlu)
 
-Edit `index.html` pada bagian topic cards untuk update range level.
+Edit `updateProgressUI` di `js/main.js` untuk update total level per topik.
 
 ## 🎨 Customization
 

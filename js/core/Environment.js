@@ -1,22 +1,18 @@
 import { CONSTANTS } from '../utils/constants.js';
 
 /**
- * Environment - Drawing background, grid, axes, ground, targets
+ * Environment - Drawing background, grid, scale, ground, targets
  * Requires: Renderer instance passed as 'renderer' parameter
  */
 
 export const Environment = {
     /**
-     * Draw background gradient
+     * Draw background
      * @param {Renderer} renderer - Renderer instance
      */
     drawBackground(renderer) {
         const ctx = renderer.ctx;
-        const gradient = ctx.createLinearGradient(0, 0, 0, renderer.height);
-        gradient.addColorStop(0, CONSTANTS.CANVAS.SKY_GRADIENT[0]);
-        gradient.addColorStop(1, CONSTANTS.CANVAS.SKY_GRADIENT[1]);
-
-        ctx.fillStyle = gradient;
+        ctx.fillStyle = CONSTANTS.CANVAS.BACKGROUND;
         ctx.fillRect(0, 0, renderer.width, renderer.height);
     },
 
@@ -57,40 +53,17 @@ export const Environment = {
     },
 
     /**
-     * Draw X and Y axes
+     * Draw distance scale under the ground
      * @param {Renderer} renderer - Renderer instance
      * @param {number} worldWidth - Width in meters
-     * @param {number} worldHeight - Height in meters
      */
-    drawAxes(renderer, worldWidth, worldHeight) {
+    drawAxes(renderer, worldWidth) {
         const ctx = renderer.ctx;
         ctx.strokeStyle = CONSTANTS.CANVAS.AXIS_COLOR;
-        ctx.lineWidth = 2;
-
-        // X axis
-        const { px: x0, py: y0 } = renderer.worldToPixel(0, 0);
-        const { px: xEnd } = renderer.worldToPixel(worldWidth, 0);
-
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(xEnd, y0);
-        ctx.stroke();
-
-        // Y axis (if has height)
-        if (worldHeight > 0) {
-            const { py: yEnd } = renderer.worldToPixel(0, worldHeight);
-            ctx.beginPath();
-            ctx.moveTo(x0, y0);
-            ctx.lineTo(x0, yEnd);
-            ctx.stroke();
-        }
-
-        // Labels and tick marks
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.lineWidth = 1.5;
+        ctx.fillStyle = CONSTANTS.CANVAS.TEXT_COLOR;
+        ctx.font = `500 14px ${CONSTANTS.CANVAS.FONT_NUMBER}`;
         ctx.textAlign = 'center';
-        ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 1;
 
         const step = this.calculateAxisStep(worldWidth);
         for (let x = 0; x <= worldWidth; x += step) {
@@ -102,15 +75,7 @@ export const Environment = {
             ctx.lineTo(px, py + 8);
             ctx.stroke();
 
-            // Label with background
-            const label = `${Math.round(x)}m`;
-            const textWidth = ctx.measureText(label).width;
-
-            ctx.fillStyle = 'rgba(2, 6, 23, 0.8)';
-            ctx.fillRect(px - textWidth / 2 - 4, py + 10, textWidth + 8, 20);
-
-            ctx.fillStyle = CONSTANTS.CANVAS.TEXT_COLOR;
-            ctx.fillText(label, px, py + 25);
+            ctx.fillText(`${Math.round(x)} m`, px, py + 28);
         }
     },
 
@@ -138,24 +103,17 @@ export const Environment = {
     /**
      * Draw ground
      * @param {Renderer} renderer - Renderer instance
-     * @param {number} worldWidth - World width
      */
-    drawGround(renderer, worldWidth) {
+    drawGround(renderer) {
         const ctx = renderer.ctx;
-        const { px: x0, py: y0 } = renderer.worldToPixel(0, 0);
-        const { px: xEnd } = renderer.worldToPixel(worldWidth, 0);
+        const { py } = renderer.worldToPixel(0, 0);
 
-        // Ground line
-        ctx.strokeStyle = CONSTANTS.COLORS.TARGET;
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = CONSTANTS.CANVAS.GROUND_COLOR;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(x0 - 10, y0);
-        ctx.lineTo(xEnd + 10, y0);
+        ctx.moveTo(0, py);
+        ctx.lineTo(renderer.width, py);
         ctx.stroke();
-
-        // Ground fill
-        ctx.fillStyle = CONSTANTS.CANVAS.GROUND_COLOR;
-        ctx.fillRect(x0 - 10, y0, xEnd - x0 + 20, 30);
     },
 
     /**
@@ -164,87 +122,110 @@ export const Environment = {
      * @param {number} x - Position X in meters
      * @param {number} width - Target width in meters
      * @param {number} height - Target height in meters
+     * @param {string} unit - Distance unit for the label
      */
-    drawTarget(renderer, x, width = 1, height = 0) {
+    drawTarget(renderer, x, width = 1, height = 0, unit = 'm') {
         const ctx = renderer.ctx;
+        const k = renderer.spriteScale;
         const { px, py } = renderer.worldToPixel(x, height);
-        const targetWidth = width * renderer.scale;
+        const targetWidth = Math.max(width * renderer.scale, 36 * k);
+        const top = this.getTargetTop(renderer, height);
 
-        // Target zone (green transparent)
+        // Target zone
         ctx.fillStyle = CONSTANTS.COLORS.TARGET_ZONE;
-        ctx.fillRect(px - targetWidth / 2, py - 100, targetWidth, 100);
+        ctx.fillRect(px - targetWidth / 2, top, targetWidth, py - top);
 
         // Target line
         ctx.strokeStyle = CONSTANTS.COLORS.TARGET;
-        ctx.lineWidth = 3;
-        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 6]);
         ctx.beginPath();
         ctx.moveTo(px, py);
-        ctx.lineTo(px, py - 100);
+        ctx.lineTo(px, top);
         ctx.stroke();
         ctx.setLineDash([]);
 
         // Flag
         ctx.fillStyle = CONSTANTS.COLORS.TARGET;
         ctx.beginPath();
-        ctx.moveTo(px, py - 80);
-        ctx.lineTo(px + 20, py - 70);
-        ctx.lineTo(px, py - 60);
+        ctx.moveTo(px, top);
+        ctx.lineTo(px + 28 * k, top + 12 * k);
+        ctx.lineTo(px, top + 24 * k);
         ctx.closePath();
         ctx.fill();
 
-        // Target emoji
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 16px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🎯', px, py - 90);
-
-        // Distance label
-        const label = `Target: ${x}m`;
-        const textWidth = ctx.measureText(label).width;
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.9)'; // Match Target Color
-        ctx.fillRect(px - textWidth / 2 - 6, py - 115, textWidth + 12, 20);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 12px system-ui, sans-serif';
-        ctx.fillText(label, px, py - 100);
+        this.drawMeasure(renderer, x, unit);
     },
 
     /**
-     * Draw user answer marker
+     * Top of the target flag in pixels
+     * @param {Renderer} renderer - Renderer instance
+     * @param {number} height - Target height in meters
+     * @returns {number} Y position in pixels
+     */
+    getTargetTop(renderer, height = 0) {
+        const { py } = renderer.worldToPixel(0, height);
+        return Math.max(40, py - 190);
+    },
+
+    /**
+     * Draw the distance from start to target under the ground
+     * @param {Renderer} renderer - Renderer instance
+     * @param {number} x - Distance
+     * @param {string} unit - Distance unit
+     */
+    drawMeasure(renderer, x, unit) {
+        const ctx = renderer.ctx;
+        const { px: start, py: ground } = renderer.worldToPixel(0, 0);
+        const { px: end } = renderer.worldToPixel(x, 0);
+        const y = ground + 52;
+        const fontSize = Math.round(16.5 * renderer.spriteScale);
+        const label = `${x} ${unit}`;
+
+        ctx.font = `500 ${fontSize}px ${CONSTANTS.CANVAS.FONT_NUMBER}`;
+        ctx.textAlign = 'center';
+        const middle = (start + end) / 2;
+        const gap = ctx.measureText(label).width / 2 + 14;
+
+        ctx.strokeStyle = CONSTANTS.COLORS.MEASURE;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (const edge of [start, end]) {
+            ctx.moveTo(edge, y - 8);
+            ctx.lineTo(edge, y + 8);
+        }
+        if (middle - gap > start) {
+            ctx.moveTo(start, y);
+            ctx.lineTo(middle - gap, y);
+            ctx.moveTo(middle + gap, y);
+            ctx.lineTo(end, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = CONSTANTS.CANVAS.TEXT_COLOR;
+        ctx.fillText(label, middle, y + fontSize * 0.35);
+    },
+
+    /**
+     * Draw user answer marker above the target flag
      * @param {Renderer} renderer - Renderer instance
      * @param {number} x - Position X in meters
      * @param {string} label - Label text
      */
-    drawUserAnswerMarker(renderer, x, label = 'Jawaban Kamu') {
+    drawUserAnswerMarker(renderer, x, label = 'Jawabanmu') {
         const ctx = renderer.ctx;
-        const { px, py } = renderer.worldToPixel(x, 0);
+        const { px } = renderer.worldToPixel(x, 0);
+        const top = this.getTargetTop(renderer) - 30;
 
-        // Vertical line (dashed, neon pink)
-        ctx.strokeStyle = CONSTANTS.COLORS.CAR;
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px, py - 70);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.font = `700 13px ${CONSTANTS.CANVAS.FONT_TEXT}`;
+        ctx.textAlign = 'center';
+        const width = ctx.measureText(label).width + 16;
 
-        // Arrow marker
-        ctx.fillStyle = CONSTANTS.COLORS.CAR;
+        ctx.fillStyle = CONSTANTS.CANVAS.TEXT_COLOR;
         ctx.beginPath();
-        ctx.moveTo(px, py - 50);
-        ctx.lineTo(px - 8, py - 60);
-        ctx.lineTo(px + 8, py - 60);
-        ctx.closePath();
+        ctx.roundRect(px - width / 2, top, width, 24, 6);
         ctx.fill();
-
-        // Label with background
-        const fullLabel = `${label}: ${x}m`;
-        ctx.font = 'bold 11px system-ui, sans-serif';
-        const textWidth = ctx.measureText(fullLabel).width;
-        ctx.fillStyle = 'rgba(236, 72, 153, 0.9)'; // Neon Pink background for label
-        ctx.fillRect(px - textWidth / 2 - 4, py - 85, textWidth + 8, 18);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(fullLabel, px, py - 71);
+        ctx.fillStyle = CONSTANTS.CANVAS.BACKGROUND;
+        ctx.fillText(label, px, top + 17);
     }
 };

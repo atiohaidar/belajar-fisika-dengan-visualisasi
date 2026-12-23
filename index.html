@@ -10,329 +10,163 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            50: '#fdf2f8',
-                            100: '#fce7f3',
-                            200: '#fbcfe8',
-                            300: '#f9a8d4',
-                            400: '#f472b6',
-                            500: '#ec4899',
-                            600: '#db2777',
-                            700: '#be185d',
-                            800: '#9d174d',
-                            900: '#831843',
-                        },
-                        success: '#facc15', // Yellow for success in this theme
-                        warning: '#f97316', // Orange
-                        danger: '#ef4444',
-                    }
-                }
-            }
-        }
+        tailwind.config = { corePlugins: { preflight: false } }
     </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;600&family=Nunito:wght@700;800&display=swap"
+        rel="stylesheet">
 
     <!-- Custom Styles -->
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 min-h-screen text-white">
+<body>
 
     <!-- Header -->
-    <header class="fixed top-0 left-0 right-0 z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-700">
-        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <h1 class="text-xl font-bold bg-gradient-to-r from-pink-400 to-cyan-400 bg-clip-text text-transparent">
-                    Visualisasi Fisika
-                </h1>
-            </div>
+    <header class="top">
+        <button id="menuBtn" class="icon-btn hidden" type="button" aria-label="Menu utama">
+            <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/></svg>
+        </button>
 
-            <div class="flex items-center gap-4">
-                <div id="levelIndicator" class="hidden md:flex items-center gap-2 bg-slate-800 px-4 py-2 rounded-full">
-                    <span class="text-slate-400 text-sm">Level</span>
-                    <span id="currentLevel" class="font-bold text-pink-400">1</span>
-                    <span class="text-slate-500">/</span>
-                    <span id="totalLevels" class="text-slate-400">15</span>
-                </div>
-
-                <div
-                    class="flex items-center gap-2 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 px-4 py-2 rounded-full border border-yellow-500/30">
-                    <span class="text-yellow-400">⭐</span>
-                    <span id="totalScore" class="font-bold text-yellow-300">0</span>
-                </div>
-
-                <button id="menuBtn" class="p-2 hover:bg-slate-700 rounded-lg transition-colors"
-                    title="Kembali ke Menu Utama">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
-                        </path>
-                    </svg>
-                </button>
-            </div>
+        <div id="levelIndicator" class="level hidden">
+            <span class="sr-only">Level <span id="currentLevel">1</span> dari <span id="totalLevels">15</span></span>
+            <span class="level-bar"><span id="levelBar"></span></span>
         </div>
+
+        <div class="score">
+            <svg class="star" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg>
+            <span id="totalScore">0</span><span class="sr-only"> poin</span>
+        </div>
+
+        <button id="hintBtn" class="icon-btn hidden" type="button" aria-label="Petunjuk" aria-haspopup="dialog">
+            <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 11.5c0-1.6-2-2.3-2-5a4 4 0 0 1 8 0c0 2.7-2 3.4-2 5zM6.5 14h3"/></svg>
+        </button>
     </header>
 
     <!-- Main Content -->
-    <main class="container mx-auto px-4 pt-20 pb-8">
+    <main>
 
         <!-- Menu Screen -->
-        <section id="menuScreen" class="min-h-[80vh] flex flex-col items-center justify-center">
-            <div class="text-center mb-12">
-                <h2
-                    class="text-5xl font-bold mb-4 bg-gradient-to-r from-pink-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                    🚀 Visualisasi Fisika
-                </h2>
-                <p class="text-slate-400 text-lg max-w-md mx-auto">
-                    Biar belajar fisika nya engga bosen
-                </p>
-            </div>
+        <section id="menuScreen" class="menu-screen">
+            <h1>Visualisasi Fisika</h1>
 
             <!-- Topic Selection -->
-            <div class="grid md:grid-cols-3 gap-6 max-w-4xl w-full mb-8">
+            <div class="topics">
 
-                <!-- GLB Card -->
-                <button class="topic-card group" data-topic="glb">
-                    <div
-                        class="bg-gradient-to-br from-pink-600/20 to-pink-800/20 p-6 rounded-2xl border border-pink-500/30 hover:border-pink-400/50 transition-all hover:scale-105 hover:shadow-lg hover:shadow-pink-500/20">
-                        <div class="text-4xl mb-4">🚗</div>
-                        <h3 class="text-xl font-bold text-pink-300 mb-2">GLB</h3>
-                        <p class="text-slate-400 text-sm mb-4">Gerak Lurus Beraturan</p>
-                        <div class="text-xs text-slate-500 bg-slate-800/50 px-3 py-1 rounded-full inline-block">
-                            v = s / t
-                        </div>
-                        <div class="mt-4 flex items-center justify-between text-sm">
-                            <span class="text-slate-500">Level 1-7</span>
-                            <span id="glbProgress" class="text-pink-400">0/7 ⭐</span>
-                        </div>
-                    </div>
+                <button class="topic-card" type="button" data-topic="glb">
+                    <svg class="topic-art" viewBox="0 0 240 110" aria-hidden="true"><path d="M0 88H240" stroke="#292925" stroke-width="2"/><path d="M188 88V28" stroke="#B58938" stroke-width="2.5" stroke-dasharray="5 5"/><path d="M188 28l26 11-26 11z" fill="#B58938"/><g transform="translate(28 47.5) scale(1)"><path d="M5 12V5a5 5 0 0 1 5-5h15a5 5 0 0 1 5 5v7Z" fill="#8FB0A4"/><rect y="10" width="40" height="20" rx="5" fill="#5E8C7C"/><circle cx="8" cy="32" r="8.5" fill="#1C1D1B"/><circle cx="32" cy="32" r="8.5" fill="#1C1D1B"/><circle cx="8" cy="32" r="3.5" fill="#E9E9E4"/><circle cx="32" cy="32" r="3.5" fill="#E9E9E4"/></g></svg>
+                    <span class="topic-text">
+                        <b>GLB</b>
+                        <span>Gerak Lurus Beraturan</span>
+                    </span>
+                    <span class="topic-progress"><span id="glbProgress">0/7</span><svg class="star" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></span>
                 </button>
 
-                <!-- GLBB Card -->
-                <button class="topic-card group" data-topic="glbb">
-                    <div
-                        class="bg-gradient-to-br from-purple-600/20 to-purple-800/20 p-6 rounded-2xl border border-purple-500/30 hover:border-purple-400/50 transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-500/20">
-                        <div class="text-4xl mb-4">🚀</div>
-                        <h3 class="text-xl font-bold text-purple-300 mb-2">GLBB</h3>
-                        <p class="text-slate-400 text-sm mb-4">Gerak Lurus Berubah Beraturan</p>
-                        <div class="text-xs text-slate-500 bg-slate-800/50 px-3 py-1 rounded-full inline-block">
-                            s = v₀t + ½at²
-                        </div>
-                        <div class="mt-4 flex items-center justify-between text-sm">
-                            <span class="text-slate-500">Level 8-10</span>
-                            <span id="glbbProgress" class="text-purple-400">0/3 ⭐</span>
-                        </div>
-                    </div>
+                <button class="topic-card" type="button" data-topic="glbb">
+                    <svg class="topic-art" viewBox="0 0 240 110" aria-hidden="true"><path d="M0 88H240" stroke="#292925" stroke-width="2"/><g transform="translate(28 47.5) scale(1)"><path d="M5 12V5a5 5 0 0 1 5-5h15a5 5 0 0 1 5 5v7Z" fill="#8FB0A4"/><rect y="10" width="40" height="20" rx="5" fill="#5E8C7C"/><circle cx="8" cy="32" r="8.5" fill="#1C1D1B"/><circle cx="32" cy="32" r="8.5" fill="#1C1D1B"/><circle cx="8" cy="32" r="3.5" fill="#E9E9E4"/><circle cx="32" cy="32" r="3.5" fill="#E9E9E4"/></g><path d="m92 58 10 10-10 10M116 58l10 10-10 10M126 58l10 10-10 10M156 58l10 10-10 10M166 58l10 10-10 10M176 58l10 10-10 10" fill="none" stroke="#56636B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="topic-text">
+                        <b>GLBB</b>
+                        <span>Gerak Lurus Berubah Beraturan</span>
+                    </span>
+                    <span class="topic-progress"><span id="glbbProgress">0/3</span><svg class="star" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></span>
                 </button>
 
-                <!-- Parabola Card -->
-                <button class="topic-card group" data-topic="parabola">
-                    <div
-                        class="bg-gradient-to-br from-teal-600/20 to-teal-800/20 p-6 rounded-2xl border border-teal-500/30 hover:border-teal-400/50 transition-all hover:scale-105 hover:shadow-lg hover:shadow-teal-500/20">
-                        <div class="text-4xl mb-4">🎯</div>
-                        <h3 class="text-xl font-bold text-teal-300 mb-2">Parabola</h3>
-                        <p class="text-slate-400 text-sm mb-4">Gerak Parabola</p>
-                        <div class="text-xs text-slate-500 bg-slate-800/50 px-3 py-1 rounded-full inline-block">
-                            x = v₀·cos(θ)·t
-                        </div>
-                        <div class="mt-4 flex items-center justify-between text-sm">
-                            <span class="text-slate-500">Level 11-15</span>
-                            <span id="parabolaProgress" class="text-teal-400">0/5 ⭐</span>
-                        </div>
-                    </div>
+                <button class="topic-card" type="button" data-topic="parabola">
+                    <svg class="topic-art" viewBox="0 0 240 110" aria-hidden="true"><path d="M0 88H240" stroke="#292925" stroke-width="2"/><path d="M188 88V48" stroke="#B58938" stroke-width="2.5" stroke-dasharray="5 5"/><path d="M188 48l26 11-26 11z" fill="#B58938"/><path d="M40 86Q114-34 188 86" fill="none" stroke="#5E8C7C" stroke-width="2.5" stroke-dasharray="7 6"/><circle cx="40" cy="78" r="9" fill="#5E8C7C"/></svg>
+                    <span class="topic-text">
+                        <b>Parabola</b>
+                        <span>Gerak Parabola</span>
+                    </span>
+                    <span class="topic-progress"><span id="parabolaProgress">0/5</span><svg class="star" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></span>
                 </button>
+
             </div>
 
-            <button id="continueBtn"
-                class="bg-gradient-to-r from-pink-500 to-cyan-500 hover:from-pink-600 hover:to-cyan-600 px-8 py-3 rounded-full font-bold text-lg transition-all hover:scale-105 hover:shadow-lg hover:shadow-pink-500/30">
-                🎮 Lanjutkan Permainan
-            </button>
+            <button id="continueBtn" class="btn btn-main" type="button">Mulai</button>
         </section>
 
         <!-- Game Screen -->
-        <section id="gameScreen" class="hidden">
-            <div class="grid lg:grid-cols-3 gap-6">
+        <section id="gameScreen" class="game hidden">
+            <h1 id="questionContent"></h1>
 
-                <!-- Left Panel: Question & Formula Only -->
-                <div class="lg:col-span-1 space-y-4">
+            <div class="stage">
+                <div class="stage-view">
+                    <canvas id="gameCanvas" role="img"></canvas>
 
-                    <!-- Question Panel -->
-                    <div id="questionPanel"
-                        class="bg-slate-800/50 backdrop-blur rounded-2xl border border-slate-700 p-6">
-                        <div class="flex items-center gap-2 mb-4">
-                            <span class="text-2xl">📋</span>
-                            <h3 class="font-bold text-lg">Soal</h3>
-                        </div>
+                    <!-- Yang diketahui -->
+                    <div id="stageGiven" class="given"></div>
 
-                        <div id="questionContent">
-                            <!-- Will be filled dynamically -->
-                        </div>
-                    </div>
-
-                    <!-- Formula Panel -->
-                    <div id="formulaPanel"
-                        class="bg-slate-800/50 backdrop-blur rounded-2xl border border-slate-700 p-6">
-                        <div class="flex items-center gap-2 mb-4">
-                            <span class="text-2xl">📐</span>
-                            <h3 class="font-bold text-lg">Rumus</h3>
-                        </div>
-
-                        <div id="formulaContent" class="space-y-2">
-                            <!-- Will be filled dynamically -->
-                        </div>
-                    </div>
-
-                    <!-- Explanation Panel (Moved here for better flow) -->
-                    <div id="explanationPanel"
-                        class="bg-slate-800/50 backdrop-blur rounded-2xl border border-slate-700 p-6 hidden">
-                        <div class="flex items-center gap-2 mb-4">
-                            <span class="text-2xl">📖</span>
-                            <h3 class="font-bold text-lg">Penjelasan</h3>
-                        </div>
-
-                        <div id="explanationContent" class="prose prose-invert max-w-none">
-                            <!-- Will be filled dynamically -->
-                        </div>
+                    <!-- Animation Controls -->
+                    <div id="animationControls" class="controls hidden">
+                        <button id="playPauseBtn" class="icon-btn" type="button">
+                            <svg id="playPauseIcon" class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg>
+                            <span id="playPauseText" class="sr-only">Pause</span>
+                        </button>
+                        <button id="skipAnimationBtn" class="icon-btn" type="button" aria-label="Skip">
+                            <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 3.5 6 4.5-6 4.5zM12.5 3.5v9"/></svg>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Right Panel: Canvas + Input (Close Together) + Feedback -->
-                <div class="lg:col-span-2 space-y-4">
-
-                    <!-- Canvas Container -->
-                    <div class="bg-slate-800/50 backdrop-blur rounded-2xl border border-slate-700 p-4 relative">
-                        <canvas id="gameCanvas" class="w-full rounded-xl bg-slate-900" style="height: 350px;"></canvas>
-
-                        <!-- Animation Controls -->
-                        <div id="animationControls" class="absolute top-6 right-6 flex gap-2 hidden">
-                            <button id="skipAnimationBtn" 
-                                class="bg-slate-700/80 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 backdrop-blur">
-                                <span>⏭️</span>
-                                <span>Skip</span>
-                            </button>
-                            <button id="playPauseBtn" 
-                                class="bg-slate-700/80 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 backdrop-blur">
-                                <span id="playPauseIcon">⏸️</span>
-                                <span id="playPauseText">Pause</span>
-                            </button>
-                        </div>
-
-                        <!-- Simulation Info Overlay -->
-                        <div id="simInfo"
-                            class="absolute bottom-6 left-6 right-6 bg-slate-900/80 backdrop-blur rounded-xl p-4 hidden">
-                            <div class="flex items-center justify-around text-center">
-                                <div>
-                                    <div class="text-slate-400 text-sm">Waktu</div>
-                                    <div id="simTime" class="text-2xl font-bold text-pink-400">0.0 <span
-                                            class="text-sm">s</span></div>
-                                </div>
-                                <div class="w-px h-12 bg-slate-700"></div>
-                                <div>
-                                    <div class="text-slate-400 text-sm">Posisi</div>
-                                    <div id="simPosition" class="text-2xl font-bold text-yellow-400">0.0 <span
-                                            class="text-sm">m</span></div>
-                                </div>
-                                <div class="w-px h-12 bg-slate-700"></div>
-                                <div>
-                                    <div class="text-slate-400 text-sm">Kecepatan</div>
-                                    <div id="simVelocity" class="text-2xl font-bold text-purple-400">0.0 <span
-                                            class="text-sm">m/s</span></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Input Panel (Now directly below Canvas!) -->
-                    <div id="inputPanel" class="bg-slate-800/50 backdrop-blur rounded-2xl border border-slate-700 p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="flex items-center gap-2">
-                                <span class="text-2xl">✏️</span>
-                                <h3 class="font-bold text-lg">Jawaban</h3>
-                            </div>
-                            <button id="hintBtn"
-                                class="bg-slate-700/50 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-2">
-                                <span>💡</span>
-                                <span>Petunjuk</span>
-                            </button>
-                        </div>
-
-                        <form id="answerForm">
-                            <div id="inputFields" class="grid md:grid-cols-2 gap-4 mb-4">
-                                <!-- Will be filled dynamically -->
-                            </div>
-
-                            <button type="submit" id="submitBtn"
-                                class="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 px-6 py-3 rounded-xl font-bold text-lg transition-all hover:scale-105 flex items-center justify-center gap-2">
-                                <span>🚀</span>
-                                <span>Jalankan Simulasi</span>
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- Feedback Panel -->
-                    <div id="feedbackPanel"
-                        class="bg-slate-800/50 backdrop-blur rounded-2xl border border-slate-700 p-6 hidden">
-                        <div id="feedbackContent">
-                            <!-- Will be filled dynamically -->
-                        </div>
-                    </div>
+                <!-- Simulation Info -->
+                <div id="simInfo" class="sim hidden">
+                    <div><span>Waktu</span><b id="simTime">0.0 <small>s</small></b></div>
+                    <div><span>Posisi</span><b id="simPosition">0.0 <small>m</small></b></div>
+                    <div><span>Kecepatan</span><b id="simVelocity">0.0 <small>m/s</small></b></div>
                 </div>
+            </div>
+
+            <!-- Feedback Panel -->
+            <div id="feedbackPanel" class="hidden" role="status">
+                <div id="feedbackContent"></div>
+            </div>
+
+            <!-- Input Panel -->
+            <div id="inputPanel">
+                <form id="answerForm" class="answer">
+                    <div id="inputFields" class="fields"></div>
+                    <button type="submit" id="submitBtn" class="btn btn-main">Jalankan</button>
+                </form>
+            </div>
+
+            <!-- Explanation Panel -->
+            <div id="explanationPanel" class="hidden">
+                <h2>Penjelasan</h2>
+                <div id="explanationContent"></div>
             </div>
         </section>
 
         <!-- Level Select Modal -->
-        <div id="levelModal"
-            class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-            <div class="bg-slate-800 rounded-2xl border border-slate-700 max-w-2xl w-full max-h-[80vh] overflow-hidden">
-                <div class="p-6 border-b border-slate-700 flex items-center justify-between">
-                    <h3 id="modalTitle" class="text-xl font-bold">Pilih Level</h3>
-                    <button id="closeLevelModal" class="p-2 hover:bg-slate-700 rounded-lg transition-colors">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
+        <dialog id="levelModal" class="sheet" aria-labelledby="modalTitle">
+            <div class="sheet-body">
+                <div class="sheet-head">
+                    <h2 id="modalTitle">Pilih Level</h2>
+                    <button id="closeLevelModal" class="icon-btn" type="button" aria-label="Tutup"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
                 </div>
-                <div id="levelList" class="p-6 grid gap-3 max-h-[60vh] overflow-y-auto">
-                    <!-- Will be filled dynamically -->
-                </div>
+                <div id="levelList" class="level-list"></div>
             </div>
-        </div>
+        </dialog>
 
         <!-- Hint Modal -->
-        <div id="hintModal"
-            class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-            <div class="bg-slate-800 rounded-2xl border border-slate-700 max-w-md w-full">
-                <div class="p-6 border-b border-slate-700 flex items-center justify-between">
-                    <h3 class="text-xl font-bold flex items-center gap-2">
-                        <span>💡</span> Petunjuk
-                    </h3>
-                    <button id="closeHintModal" class="p-2 hover:bg-slate-700 rounded-lg transition-colors">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
+        <dialog id="hintModal" class="sheet sheet-menu" aria-labelledby="hintTitle">
+            <div class="sheet-body">
+                <div class="sheet-head">
+                    <h2 id="hintTitle">Petunjuk</h2>
+                    <button id="closeHintModal" class="icon-btn" type="button" aria-label="Tutup"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
                 </div>
-                <div id="hintContent" class="p-6">
-                    <!-- Will be filled dynamically -->
+                <div id="hintContent"></div>
+                <div id="formulaPanel">
+                    <h3>Rumus</h3>
+                    <div id="formulaContent"></div>
                 </div>
             </div>
-        </div>
+        </dialog>
     </main>
 
-    <!-- Footer -->
-    <footer
-        class="fixed bottom-0 left-0 right-0 bg-slate-900/80 backdrop-blur-md border-t border-slate-700 py-2 text-center text-sm text-slate-500">
-        <p>Dibuat iseng aja sebenernnya</p>
-    </footer>
-
     <!-- Scripts -->
-    <!-- Config -->
-    <!-- Main App -->
     <script type="module" src="js/main.js"></script>
 </body>
 
